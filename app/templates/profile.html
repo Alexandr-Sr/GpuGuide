@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+  <h2 class="m-0">
+    Профиль: {{ user.username }}
+
+    {% if user.is_admin %}
+    <!-- Коронка админа -->
+    <span style="font-size: 34px; line-height: 1; margin-left: 6px;" title="Администратор">👑</span>
+    {% endif %}
+  </h2>
+
+  {% if session.get('username') == user.username %}
+    <span class="badge bg-secondary">Вы</span>
+  {% endif %}
+
+</div>
+
+<p class="text-secondary">
+  Email: {{ user.email }} • Роль: {{ user.role }}
+</p>
+
+<hr class="border-secondary">
+
+<!-- ===================== КНОПКИ УДАЛЕНИЯ АККАУНТА ====================== -->
+
+{% if session.get('username') == user.username %}
+  <!-- Кнопка удаления своего аккаунта -->
+  <button class="btn btn-outline-danger btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#deleteSelfModal">
+    Удалить аккаунт
+  </button>
+{% endif %}
+
+{% if session.get('role') == 'admin' and session.get('username') != user.username %}
+  <!-- Кнопка удаления аккаунта пользователя (Только админ) -->
+  <button class="btn btn-danger btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+    Удалить пользователя
+  </button>
+{% endif %}
+
+
+<!-- ===================== МОДАЛКА: удаление себя ====================== -->
+<div class="modal fade" id="deleteSelfModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-secondary">
+      
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Удалить аккаунт?</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        Это действие <b>необратимо</b>.
+        <br>
+        Ваши гайды и комментарии будут удалены.
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+
+        <form method="POST" action="{{ url_for('auth.delete_self') }}">
+          <button class="btn btn-danger">Удалить</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== МОДАЛКА: админ удаляет пользователя ====================== -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-secondary">
+
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Удалить пользователя?</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        Вы уверены, что хотите удалить аккаунт пользователя <b>{{ user.username }}</b>?
+        <br>Все его публикации и комментарии будут удалены.
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+
+        <form method="POST" action="{{ url_for('admin_bp.delete_user', user_id=user.id) }}">
+          <button class="btn btn-danger">Удалить</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- ===================== ПУБЛИКАЦИИ ПОЛЬЗОВАТЕЛЯ ====================== -->
+
+<h4 class="mt-4">Публикации</h4>
+
+<div class="row g-3">
+  {% for g in guides %}
+  <div class="col-md-4">
+    <div class="card h-100">
+
+      {% if g.image_url %}
+      <img src="{{ g.image_url }}" class="card-img-top guide-cover" alt="cover">
+      {% endif %}
+
+      <div class="card-body">
+
+        <div class="d-flex align-items-start gap-2 mb-2">
+          <h5 class="card-title m-0">{{ g.title }}</h5>
+
+          {% if g.verified_by_admin %}
+          <span class="badge bg-success" title="Проверено администратором">✓</span>
+          {% endif %}
+        </div>
+
+        <p class="card-text text-secondary">{{ g.description[:120] }}...</p>
+
+        <a href="{{ url_for('main.guide_detail', gid=g.id) }}" class="stretched-link"></a>
+
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+    <p class="text-secondary">Пока публикаций нет.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
