@@ -17,4 +17,5 @@ ENV FLASK_ENV=production
 
 EXPOSE 8080
 
-CMD ["gunicorn", "run:app", "-w", "4", "-b", "0.0.0.0:8080"]
+# Use shell form so `$PORT` is expanded by the shell at container start.
+CMD ["sh", "-c", "gunicorn run:app -w 4 -b 0.0.0.0:$PORT"]
