@@ -1,4 +1,3 @@
-# run.py
 from flask import Flask
 from config import Config
 from app.extensions import init_db, SessionLocal
@@ -31,7 +30,10 @@ def create_app():
 
 app = create_app()
 
-init_db()  
+# ✅ ВАЖНО: создание таблиц внутри контекста приложения
+with app.app_context():
+    init_db()
+
 
 # Глобальные переменные для шаблонов
 @app.context_processor
