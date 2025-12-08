@@ -31,6 +31,7 @@ def create_app():
 
 app = create_app()
 
+init_db()  
 
 # Глобальные переменные для шаблонов
 @app.context_processor
