@@ -41,27 +41,7 @@ def dashboard():
 
 
 # -------------------------------------------------
-# � ВРЕМЕННЫЙ РОУТ: Сделать админом alex.good.00@list.ru (УДАЛИТЬ ПОСЛЕ ИСПОЛЬЗОВАНИЯ)
-# -------------------------------------------------
-@admin_bp.route('/temp_make_admin', methods=['GET'])
-def temp_make_admin():
-    db = SessionLocal()
-    try:
-        user = db.query(User).filter(User.email == 'alex.good.00@list.ru').first()
-        if user:
-            user.role = 'admin'
-            user.is_admin = True
-            db.commit()
-            flash('Роль обновлена на admin для alex.good.00@list.ru', 'success')
-        else:
-            flash('Пользователь не найден', 'danger')
-        return redirect(url_for('main.index'))
-    finally:
-        db.close()
-
-
-# -------------------------------------------------
-# �🟧 Выдача / снятие роли (админка)
+# 🟧 Выдача / снятие роли (админка)
 # -------------------------------------------------
 @admin_bp.route('/admin/role', methods=['POST'])
 def set_role():
